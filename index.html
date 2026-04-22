@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>混乱演算中心</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="ambient-noise" aria-hidden="true"></div>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">CHAOS COMPUTATION CENTER</p>
+          <h1>混乱演算中心</h1>
+          <p class="topbar-subtitle">打开就开打，先扛住它，再等它发病。</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="ghost-button" id="restart-top-button">重新开局</button>
+        </div>
+      </header>
+
+      <main>
+        <section class="screen screen-active game-screen" id="game-screen">
+          <aside class="side-panel ai-panel">
+            <div class="panel-card status-card">
+              <p class="panel-label">AI 核心</p>
+              <h3>混乱演算中心</h3>
+              <div class="meter">
+                <div class="meter-fill danger" id="stability-meter"></div>
+              </div>
+              <div class="status-row">
+                <span>稳定度</span>
+                <strong id="stability-text">100%</strong>
+              </div>
+              <div class="status-row">
+                <span>下次故障</span>
+                <strong id="fault-counter">第 3 手</strong>
+              </div>
+              <div class="status-row">
+                <span>刚触发</span>
+                <strong id="last-ai-fault">尚未故障</strong>
+              </div>
+              <div class="status-row">
+                <span>故障效果</span>
+                <strong id="last-ai-fault-detail">等待第一次发病</strong>
+              </div>
+              <div class="status-row">
+                <span>当前威胁</span>
+                <strong id="threat-text">正在形成线路</strong>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-title-row">
+                <p class="panel-label">AI 技能</p>
+                <span class="panel-badge">随机发病</span>
+              </div>
+              <div class="skill-list ai-skill-list" id="ai-skill-list"></div>
+            </div>
+          </aside>
+
+          <section class="board-stage">
+            <div class="broadcast-bar" id="broadcast-bar">
+              <span class="broadcast-tag" id="broadcast-tag">系统播报</span>
+              <span id="broadcast-message">正在连接失稳核心……连接成功。请谨慎落子。</span>
+            </div>
+
+            <div class="board-shell">
+              <div class="board-wrap" id="board-wrap">
+                <div class="board-overlay" id="board-overlay" aria-hidden="true"></div>
+                <div class="board" id="board"></div>
+              </div>
+            </div>
+
+            <div class="turn-strip">
+              <span id="turn-text">玩家回合</span>
+              <span id="selection-text">点击空位落子，或在右侧先选一个技能。</span>
+            </div>
+
+            <div class="info-ribbon">
+              <span>最离谱事件</span>
+              <strong id="wild-event-text">等待第一轮故障写入。</strong>
+            </div>
+          </section>
+
+          <aside class="side-panel player-panel">
+            <div class="panel-card status-card">
+              <p class="panel-label">玩家状态</p>
+              <h3>反制终端</h3>
+              <div class="meter">
+                <div class="meter-fill" id="energy-meter"></div>
+              </div>
+              <div class="status-row">
+                <span>能量</span>
+                <strong id="energy-text">0%</strong>
+              </div>
+              <div class="status-row">
+                <span>提示</span>
+                <strong id="player-tip">先稳住局面</strong>
+              </div>
+              <div class="status-row">
+                <span>最近技能</span>
+                <strong id="last-player-skill">尚未释放</strong>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-title-row">
+                <p class="panel-label">玩家技能</p>
+                <span class="panel-badge panel-badge-player">手动释放</span>
+              </div>
+              <div class="skill-list" id="player-skill-list"></div>
+            </div>
+          </aside>
+        </section>
+
+        <section class="rules-section">
+          <article class="rules-card">
+            <p class="archive-kicker">规则速览</p>
+            <ul class="rules-list">
+              <li>15 x 15 棋盘，只有正常子成五才算赢。</li>
+              <li>技能或故障生成的连五不会直接判胜，相关棋子会变成残子。</li>
+              <li>AI 第 3 手开始故障，之后每 3 手发病一次。</li>
+              <li>玩家开局自带能量，前两回合就能开始用技能抢节奏。</li>
+            </ul>
+          </article>
+
+          <article class="rules-card">
+            <p class="archive-kicker">玩家技能</p>
+            <div class="archive-skills" id="archive-player-skills"></div>
+          </article>
+
+          <article class="rules-card">
+            <p class="archive-kicker">AI 故障库</p>
+            <div class="archive-skills" id="archive-ai-skills"></div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <div class="modal hidden" id="result-modal">
+      <div class="modal-card">
+        <p class="archive-kicker" id="result-kicker">目标已击穿</p>
+        <h2 id="result-title">你活过了它的最优解。</h2>
+        <p id="result-summary"></p>
+        <div class="result-stats">
+          <div>
+            <span>总回合</span>
+            <strong id="result-turns">0</strong>
+          </div>
+          <div>
+            <span>故障次数</span>
+            <strong id="result-faults">0</strong>
+          </div>
+          <div>
+            <span>最离谱事件</span>
+            <strong id="result-wild">尚未记录</strong>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <button class="primary-button" id="restart-button">再接一局</button>
+          <button class="ghost-button" data-close-modal="true">继续看棋盘</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
